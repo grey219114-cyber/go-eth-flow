@@ -1,0 +1,97 @@
+# Ethereum On-Chain Data Indexer Configuration Example
+# Copy this file to config.yaml and update with your values
+
+# Database configuration
+database:
+  host: "localhost"
+  port: 5432
+  user: "indexer"
+  password: "indexerpass"  # Change this in production!
+  name: "indexer_db"
+  sslmode: "disable"       # Use "require" or "verify-full" in production
+  max_conns: 10
+  min_conns: 2
+
+# Ethereum node configuration
+ethereum:
+  networks:
+    mainnet:
+      chain_id: 1
+      rpc_url: "https://eth-mainnet.g.alchemy.com/v2/your-api-key-here"
+      ws_url: "wss://eth-mainnet.g.alchemy.com/v2/your-api-key-here"  # Optional, for real-time updates
+      block_time_seconds: 12
+    sepolia:
+      chain_id: 11155111
+      rpc_url: "https://eth-sepolia.g.alchemy.com/v2/your-api-key-here"
+      # ws_url: "wss://eth-sepolia.g.alchemy.com/v2/your-api-key-here"  # Optional
+      block_time_seconds: 12
+    goerli:
+      chain_id: 5
+      rpc_url: "https://eth-goerli.g.alchemy.com/v2/your-api-key-here"
+      block_time_seconds: 12
+      # Note: Goerli is deprecated but kept for reference
+
+# HTTP server configuration
+server:
+  host: "0.0.0.0"
+  port: 8080
+  read_timeout: "30s"
+  write_timeout: "30s"
+  idle_timeout: "60s"
+
+# Indexing configuration
+indexing:
+  batch_size: 100          # Number of blocks to process in each batch
+  max_retries: 3           # Maximum retries for failed operations
+  retry_delay: "5s"        # Delay between retries
+  reorg_depth: 7           # Maximum blockchain reorganization depth to handle
+  poll_interval: "12s"     # How often to check for new blocks
+  max_block_lag: 100       # Maximum allowed lag behind latest block
+  concurrent_blocks: 5     # Number of blocks to process concurrently
+
+# Logging configuration
+logging:
+  level: "info"            # debug, info, warn, error, fatal, panic
+  encoding: "console"      # console or json
+  output_path: "stdout"    # File path or stdout/stderr
+  error_path: "stderr"
+  development: false       # Set to true for development mode (more verbose)
+
+# Monitoring configuration
+monitoring:
+  health_check_interval: "30s"  # How often to run health checks
+  metrics_port: 9090            # Port for Prometheus metrics (if enabled)
+  enable_prometheus: true       # Enable Prometheus metrics endpoint
+  enable_stats: true            # Enable statistics collection and endpoints
+
+# Example of environment variable overrides:
+# All configuration values can be overridden with environment variables:
+# - DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSLMODE
+# - SERVER_HOST, SERVER_PORT, SERVER_READ_TIMEOUT, SERVER_WRITE_TIMEOUT
+# - INDEXING_BATCH_SIZE, INDEXING_MAX_RETRIES, INDEXING_RETRY_DELAY
+# - LOG_LEVEL, LOG_ENCODING, LOG_OUTPUT_PATH, LOG_ERROR_PATH
+# - ETH_MAINNET_RPC_URL, ETH_SEPOLIA_RPC_URL, etc.
+
+# Production recommendations:
+# 1. Use environment variables for sensitive values (passwords, API keys)
+# 2. Set database.sslmode to "require" or "verify-full" in production
+# 3. Use JSON logging in production (encoding: "json")
+# 4. Set logging.level to "info" or higher in production
+# 5. Configure proper monitoring and alerting
+# 6. Use connection pooling appropriate for your workload
+# 7. Set appropriate timeouts based on your network conditions
+
+# Development quick start:
+# 1. Copy this file to configs/config.yaml
+# 2. Update database credentials if needed
+# 3. Set up an Ethereum node or use a service like Alchemy/Infura
+# 4. Update ethereum.networks.*.rpc_url with your API keys
+# 5. Set logging.development: true for more verbose logs
+# 6. Start with sepolia testnet for testing
+
+# Docker deployment:
+# When using Docker, you can mount this config file or use environment variables:
+# docker run -e DB_PASSWORD=secret -e ETH_MAINNET_RPC_URL=https://... ethereum-indexer
+
+# Kubernetes deployment:
+# Use ConfigMaps for configuration and Secrets for sensitive values
